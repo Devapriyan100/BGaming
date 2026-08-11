@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --primary-font: 'Outfit', sans-serif;
+  --secondary-font: 'Inter', sans-serif;
+  
+  --bg-dark: #11001c;
+  --bubble-border-pink: rgba(255, 77, 109, 0.4);
+  --bubble-border-blue: rgba(75, 119, 154, 0.4);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg-dark);
+  font-family: var(--secondary-font);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Global transitions & page settings */
+.app-root-container {
+  overflow: hidden;
+}
+
+/* Custom Scrollbars for overlays & Admin panels */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(17, 0, 28, 0.5);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 77, 109, 0.5);
+  border-radius: 10px;
+  border: 2px solid rgba(17, 0, 28, 1);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 77, 109, 0.8);
+}
+
+/* Simple global keyframes */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.05); }
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}

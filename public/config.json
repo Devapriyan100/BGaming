@@ -1,0 +1,238 @@
+{
+  "general": {
+    "girlName": "Pavi",
+    "girlAge": 21,
+    "unlockKey": "aria21",
+    "title": "Happy Birthday ❤️",
+    "subtitle": "I've hidden something special for you.",
+    "welcomeMusic": "media/songs/welcome_piano.mp3"
+  },
+  "dialogues": {
+    "intro": [
+      { "speaker": "male", "text": "Happy Birthday ❤️\n\nI prepared a special challenge just for you." },
+      { "speaker": "male", "text": "There are five games.\n\nComplete every game to unlock our memories." },
+      { "speaker": "male", "text": "Think you can do it?" },
+      { "speaker": "female", "text": "Hmm...\n\nFive games?\nYou're challenging me?" },
+      { "speaker": "female", "text": "Challenge accepted!" }
+    ],
+    "game1": {
+      "name": "Memory Card Match",
+      "pre": [
+        { "speaker": "male", "text": "This one should be easy." },
+        { "speaker": "female", "text": "For you maybe." }
+      ],
+      "post": [
+        { "speaker": "female", "text": "Told you." },
+        { "speaker": "male", "text": "Okay...\nLucky." }
+      ]
+    },
+    "game2": {
+      "name": "Catch Hearts",
+      "pre": [
+        { "speaker": "male", "text": "Watch out for the falling objects!" },
+        { "speaker": "female", "text": "Are they hearts? Cute!" },
+        { "speaker": "male", "text": "Yes, but avoid the broken ones." }
+      ],
+      "post": [
+        { "speaker": "female", "text": "Look at my score! Easy peasy!" },
+        { "speaker": "male", "text": "Alright, alright, you're pretty fast." }
+      ]
+    },
+    "game3": {
+      "name": "Love Puzzle",
+      "pre": [
+        { "speaker": "male", "text": "Here's a puzzle of one of my favorite photos." },
+        { "speaker": "female", "text": "Aww, let me put the pieces back together." }
+      ],
+      "post": [
+        { "speaker": "female", "text": "Done! Look how beautiful we look." },
+        { "speaker": "male", "text": "Always. You did that incredibly fast." }
+      ]
+    },
+    "game4": {
+      "name": "Relationship Quiz",
+      "pre": [
+        { "speaker": "male", "text": "Let's see how well you remember our history." },
+        { "speaker": "female", "text": "Hmph! I remember everything. Prepare to be amazed." }
+      ],
+      "post": [
+        { "speaker": "female", "text": "See? Perfect score! I know us best." },
+        { "speaker": "male", "text": "I'm impressed. You really do." }
+      ]
+    },
+    "game5": {
+      "name": "Maze Adventure",
+      "pre": [
+        { "speaker": "male", "text": "Last challenge. Find the final key in the maze." },
+        { "speaker": "female", "text": "I see stars! And a chest! I'm on it." }
+      ],
+      "post": [
+        { "speaker": "female", "text": "I got the final key! What does it unlock?" },
+        { "speaker": "male", "text": "You'll see in just a moment..." }
+      ]
+    },
+    "finalCinematic": [
+      { "speaker": "male", "text": "You completed everything." },
+      { "speaker": "female", "text": "That wasn't difficult." },
+      { "speaker": "male", "text": "But...\n\nThere's one last surprise." },
+      { "speaker": "system", "text": "*A magical gift box appears...*" }
+    ],
+    "endScreen": [
+      { "speaker": "female", "text": "So...\n\nWhere's my real gift?" },
+      { "speaker": "male", "text": "I knew you'd ask that." },
+      { "speaker": "system", "text": "*Both laugh and wave goodbye*" }
+    ]
+  },
+  "games": {
+    "memory": {
+      "timeLimit": 60,
+      "cards": ["❤️", "💖", "🎁", "🌹", "🧸", "✉️", "✨", "💍"]
+    },
+    "catcher": {
+      "timeLimit": 45,
+      "targetScore": 100,
+      "heartValue": 10,
+      "goldHeartValue": 25,
+      "brokenHeartPenalty": -15
+    },
+    "puzzle": {
+      "gridSize": 3,
+      "image": "media/photos/memory3.jpg"
+    },
+    "quiz": [
+      {
+        "question": "Where did we go on our very first date?",
+        "options": ["A cozy coffee shop", "The beach at sunset", "The cinema", "An amusement park"],
+        "correctIndex": 0
+      },
+      {
+        "question": "What is my absolute favorite food that you make?",
+        "options": ["Pasta", "Chocolate cake", "Pancakes", "Tacos"],
+        "correctIndex": 1
+      },
+      {
+        "question": "Which movie did we watch together and both fell asleep in?",
+        "options": ["Interstellar", "The Notebook", "A random horror movie", "Inception"],
+        "correctIndex": 2
+      },
+      {
+        "question": "What is my favorite thing to do when we are together?",
+        "options": ["Playing games", "Cuddling & talking", "Going shopping", "Exploring new places"],
+        "correctIndex": 1
+      },
+      {
+        "question": "If I could take you anywhere in the world right now, where would it be?",
+        "options": ["Paris", "Tokyo", "A cozy cabin in the woods", "A tropical island"],
+        "correctIndex": 1
+      }
+    ],
+    "maze": {
+      "starsNeeded": 5,
+      "grid": [
+        [0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+        [1, 1, 0, 1, 1, 0, 1, 1, 1, 0],
+        [0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+        [0, 1, 1, 1, 1, 0, 1, 0, 1, 1],
+        [0, 1, 0, 0, 0, 0, 0, 0, 1, 0],
+        [0, 1, 0, 1, 1, 1, 1, 0, 1, 0],
+        [0, 0, 0, 1, 0, 0, 1, 0, 0, 0],
+        [1, 1, 0, 1, 0, 1, 1, 1, 1, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 1, 1, 1, 1, 1, 1, 1, 1, 0]
+      ],
+      "startPos": [0, 0],
+      "chestPos": [9, 9],
+      "stars": [
+        [0, 9],
+        [4, 2],
+        [6, 4],
+        [2, 7],
+        [8, 5]
+      ]
+    }
+  },
+  "memories": [
+    {
+      "id": 1,
+      "type": "photo",
+      "src": "media/photos/memory1.jpg",
+      "bgMusic": "media/songs/memory1_song.mp3",
+      "title": "First Picture Together",
+      "date": "2024-04-12",
+      "description": "Remember this? We were both so nervous, yet we couldn't stop smiling. The beginning of our beautiful journey."
+    },
+    {
+      "id": 2,
+      "type": "video",
+      "src": "media/videos/memory2.mp4",
+      "bgMusic": "media/songs/memory2_song.mp3",
+      "title": "A Silly Moment",
+      "date": "2024-08-20",
+      "description": "I love how you laugh when I make silly faces. This short clip always makes me smile whenever I'm having a tough day."
+    },
+    {
+      "id": 3,
+      "type": "photo",
+      "src": "media/photos/memory3.jpg",
+      "bgMusic": "media/songs/memory3_song.mp3",
+      "title": "That Cozy Rainy Day",
+      "date": "2024-11-05",
+      "description": "Curled up under blankets with hot chocolate, listening to the rain, talking for hours. Still one of my favorite memories."
+    },
+    {
+      "id": 4,
+      "type": "video",
+      "src": "media/videos/memory4.mp4",
+      "bgMusic": "media/songs/memory4_song.mp3",
+      "title": "Our First Road Trip",
+      "date": "2025-02-14",
+      "description": "Singing along at the top of our lungs to the radio. Here's a little compilation of that incredible weekend!"
+    },
+    {
+      "id": 5,
+      "type": "photo",
+      "src": "media/photos/memory5.jpg",
+      "bgMusic": "media/songs/memory5_song.mp3",
+      "title": "The Birthday Magical Key",
+      "date": "Today",
+      "description": "You've unlocked all the memory boxes! Now click the key to unlock the final box that contains my real letter and birthday message."
+    }
+  ],
+  "secretModeReasons": [
+    "Your beautiful smile that brightens my day.",
+    "The cute way you wrinkle your nose when you laugh.",
+    "How supportive and caring you are in everything I do.",
+    "The way you remember the smallest details about us.",
+    "Your warm cuddles that make all my worries melt away.",
+    "Your kindness towards every animal we see.",
+    "The funny faces you make when you're concentrating.",
+    "Your passion for your dreams and hobbies.",
+    "How you hold my hand tightly when we walk.",
+    "The soft sound of your voice when you say goodnight.",
+    "You make me want to be the best version of myself.",
+    "The way you dance silly when you are excited.",
+    "Your wonderful sense of humor that matches mine perfectly.",
+    "How beautiful you look first thing in the morning.",
+    "Your warm heart and how you always put others first.",
+    "Your sparkling eyes when you see something you love.",
+    "The delicious meals and snacks we share together.",
+    "Your cute sneezes that sound like a tiny kitten.",
+    "How we can talk for hours about absolutely nothing.",
+    "The sense of peace and home I feel when I am with you."
+  ],
+  "finalBirthdayVideo": "media/videos/birthday_wish.mp4",
+  "finalBirthdaySong": "media/songs/birthday_final.mp3",
+  "loveLetter": {
+    "heading": "Happy Birthday ❤️",
+    "paragraphs": [
+      "Thank you for being part of my life.",
+      "Every game you played...",
+      "Every memory you unlocked...",
+      "Reminded me how beautiful our journey has been.",
+      "I hope this birthday brings you as much happiness as you've given me.",
+      "May every smile, every dream, and every moment this year be filled with love.",
+      "Thank you for being you.",
+      "Happy Birthday, my love."
+    ]
+  }
+}
