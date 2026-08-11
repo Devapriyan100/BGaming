@@ -170,6 +170,8 @@ interface Card {
 })
 export class MemoryMatchComponent implements OnInit, OnDestroy {
   @Output() gameWon = new EventEmitter<void>();
+  @Output() pairMatched = new EventEmitter<void>();
+  @Output() pairMismatched = new EventEmitter<void>();
 
   cards: Card[] = [];
   timeLeft = 60;
@@ -263,6 +265,7 @@ export class MemoryMatchComponent implements OnInit, OnDestroy {
     
     if (card1.symbol === card2.symbol) {
       // Matched!
+      this.pairMatched.emit();
       setTimeout(() => {
         card1.matched = true;
         card2.matched = true;
@@ -279,6 +282,7 @@ export class MemoryMatchComponent implements OnInit, OnDestroy {
       }, 500);
     } else {
       // Not matched, flip back
+      this.pairMismatched.emit();
       setTimeout(() => {
         card1.flipped = false;
         card2.flipped = false;

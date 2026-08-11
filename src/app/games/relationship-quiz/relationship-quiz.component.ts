@@ -180,6 +180,8 @@ interface HeartParticle {
 })
 export class RelationshipQuizComponent implements OnInit, OnDestroy {
   @Output() gameWon = new EventEmitter<void>();
+  @Output() answerCorrect = new EventEmitter<void>();
+  @Output() answerWrong = new EventEmitter<void>();
 
   @ViewChild('particlesCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
   private ctx!: CanvasRenderingContext2D;
@@ -239,6 +241,7 @@ export class RelationshipQuizComponent implements OnInit, OnDestroy {
 
     if (optionIndex === this.currentQuestion.correctIndex) {
       // Correct!
+      this.answerCorrect.emit();
       this.audioService.playSFX('media/songs/match.mp3');
       
       // Trigger heart explosion at option button coordinate bounds
@@ -257,6 +260,7 @@ export class RelationshipQuizComponent implements OnInit, OnDestroy {
       }, 1200);
     } else {
       // Wrong!
+      this.answerWrong.emit();
       this.audioService.playSFX('media/songs/error.mp3');
       this.isShaking = true;
       setTimeout(() => {

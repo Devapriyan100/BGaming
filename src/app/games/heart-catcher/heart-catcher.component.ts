@@ -115,6 +115,9 @@ interface FallingItem {
 })
 export class HeartCatcherComponent implements OnInit, OnDestroy {
   @Output() gameWon = new EventEmitter<void>();
+  @Output() heartCaught = new EventEmitter<void>();
+  @Output() goldHeartCaught = new EventEmitter<void>();
+  @Output() brokenHeartCaught = new EventEmitter<void>();
 
   @ViewChild('gameCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
   private ctx!: CanvasRenderingContext2D;
@@ -415,12 +418,15 @@ export class HeartCatcherComponent implements OnInit, OnDestroy {
         if (item.type === 'heart') {
           this.score += this.heartValue;
           this.audioService.playSFX('media/songs/match.mp3');
+          this.heartCaught.emit();
         } else if (item.type === 'gold_heart') {
           this.score += this.goldHeartValue;
           this.audioService.playSFX('media/songs/level_win.mp3');
+          this.goldHeartCaught.emit();
         } else {
           this.score = Math.max(0, this.score + this.brokenHeartPenalty);
           this.audioService.playSFX('media/songs/error.mp3');
+          this.brokenHeartCaught.emit();
         }
 
         // Check instant win

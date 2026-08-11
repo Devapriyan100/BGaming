@@ -42,6 +42,7 @@ import { FloatingHeartsComponent } from '../../components/floating-hearts/floati
           [maleName]="config.general.boyfriendName || 'Him'"
           [femaleName]="config.general.girlName || 'Her'"
           (speakerTalking)="onSpeakerTalking($event)"
+          (lineSelected)="onLineSelected($event)"
           (dialogueFinished)="onDialogueFinished()"
         ></app-dialog-box>
       </div>
@@ -112,8 +113,8 @@ export class CinematicComponent implements OnInit {
   config: any = null;
   cinematicLines: DialogLine[] = [];
 
-  maleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' = 'idle';
-  femaleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' = 'idle';
+  maleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
+  femaleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
   maleTalking = false;
   femaleTalking = false;
 
@@ -156,12 +157,16 @@ export class CinematicComponent implements OnInit {
   onSpeakerTalking(event: { speaker: 'male' | 'female' | 'system', talking: boolean }): void {
     if (event.speaker === 'male') {
       this.maleTalking = event.talking;
-      this.maleAnim = event.talking ? 'talking' : 'idle';
+      if (!event.talking) {
+        this.maleAnim = 'idle';
+      }
       this.femaleTalking = false;
       this.femaleAnim = 'idle';
     } else if (event.speaker === 'female') {
       this.femaleTalking = event.talking;
-      this.femaleAnim = event.talking ? 'talking' : 'idle';
+      if (!event.talking) {
+        this.femaleAnim = 'idle';
+      }
       this.maleTalking = false;
       this.maleAnim = 'idle';
     } else {
@@ -169,21 +174,39 @@ export class CinematicComponent implements OnInit {
       this.maleTalking = false;
       this.femaleTalking = false;
       this.maleAnim = 'idle';
-      this.femaleAnim = 'jumping'; // Expressive surprise or action
+      if (event.talking) {
+        this.femaleAnim = 'surprised';
+      } else {
+        this.femaleAnim = 'idle';
+      }
+    }
+  }
+
+  onLineSelected(event: { speaker: 'male' | 'female' | 'system', text: string }): void {
+    const textLower = event.text.toLowerCase();
+    let nextAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'talking';
+
+    if (textLower.includes('challenge') || textLower.includes('accept') || textLower.includes('🎉') || textLower.includes('surprise') || textLower.includes('gift')) {
+      nextAnim = 'excited';
+    } else if (textLower.includes('hmm') || textLower.includes('think') || textLower.includes('puzzle') || textLower.includes('history') || textLower.includes('remember')) {
+      nextAnim = 'thinking';
+    } else if (textLower.includes('what') || textLower.includes('?') || textLower.includes('lucky') || textLower.includes('really') || textLower.includes('magic')) {
+      nextAnim = 'surprised';
+    } else if (textLower.includes('told you') || textLower.includes('laugh') || textLower.includes('easy') || textLower.includes('perfect') || textLower.includes('impressed')) {
+      nextAnim = 'laughing';
+    } else if (textLower.includes('sad') || textLower.includes('sorry') || textLower.includes('difficult') || textLower.includes('fail') || textLower.includes('nervous')) {
+      nextAnim = 'sad';
     }
 
-    // Add extra expression flair based on typing ends
-    if (!event.talking) {
-      const lineText = this.cinematicLines[this.gameStateService.getState().currentStage === 'intro-cinematic' ? 0 : 0]?.text; // reference check
-      // Simple custom laugh triggers for variety
-      if (this.cinematicLines.length > 0) {
-        // Find if they laugh in text
-        const activeText = this.cinematicLines[0]?.text || '';
-        if (activeText.includes('laugh') || activeText.includes('happy')) {
-          if (event.speaker === 'female') this.femaleAnim = 'laughing';
-          if (event.speaker === 'male') this.maleAnim = 'laughing';
-        }
-      }
+    if (event.speaker === 'male') {
+      this.maleAnim = nextAnim;
+      this.femaleAnim = 'idle';
+    } else if (event.speaker === 'female') {
+      this.femaleAnim = nextAnim;
+      this.maleAnim = 'idle';
+    } else {
+      this.femaleAnim = 'surprised';
+      this.maleAnim = 'idle';
     }
   }
 

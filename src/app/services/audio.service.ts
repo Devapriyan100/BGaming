@@ -97,7 +97,65 @@ export class AudioService {
     if (this.voiceAudio) {
       this.voiceAudio.volume = this.isMuted ? 0 : 1.0;
     }
+    if (this.isMuted) {
+      this.stopSpeaking();
+    }
     return this.isMuted;
+  }
+
+  speak(text: string, speaker: 'male' | 'female' | 'system'): void {
+    if (this.isMuted) return;
+    this.stopSpeaking();
+
+    if ('speechSynthesis' in window) {
+      // Remove emoticons, stars, brackets and extra whitespace for clean speech output
+      const cleanText = text
+        .replace(/[*#\\(\\)\\[\\]]/g, '')
+        .replace(/[\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD10-\uDDFF]/g, '')
+        .trim();
+
+      if (!cleanText) return;
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      const voices = window.speechSynthesis.getVoices();
+
+      // Pitch and rate customization based on speaker gender (Cartoon values)
+      if (speaker === 'female') {
+        const femaleVoice = voices.find(v => 
+          v.name.toLowerCase().includes('female') || 
+          v.name.toLowerCase().includes('zira') || 
+          v.name.toLowerCase().includes('google us english') || 
+          v.name.toLowerCase().includes('hazel') || 
+          v.lang.startsWith('en') && (v.name.toLowerCase().includes('girl') || v.name.toLowerCase().includes('female'))
+        );
+        if (femaleVoice) utterance.voice = femaleVoice;
+        utterance.pitch = 1.85; // Squeaky cartoon girl voice
+        utterance.rate = 1.25;  // Energetic cartoon rate
+      } else if (speaker === 'male') {
+        const maleVoice = voices.find(v => 
+          v.name.toLowerCase().includes('male') || 
+          v.name.toLowerCase().includes('david') || 
+          v.name.toLowerCase().includes('google uk english male') ||
+          v.lang.startsWith('en') && (v.name.toLowerCase().includes('guy') || v.name.toLowerCase().includes('male'))
+        );
+        if (maleVoice) utterance.voice = maleVoice;
+        utterance.pitch = 1.55; // Squeaky cartoon guy voice
+        utterance.rate = 1.15;
+      } else {
+        // System / Narrator speaker
+        utterance.pitch = 1.1;
+        utterance.rate = 1.0;
+      }
+
+      utterance.volume = this.globalVolume;
+      window.speechSynthesis.speak(utterance);
+    }
+  }
+
+  stopSpeaking(): void {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
   }
 
   getMutedState(): boolean {

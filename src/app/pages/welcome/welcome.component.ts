@@ -5,51 +5,90 @@ import { GameStateService } from '../../services/game-state.service';
 import { AudioService } from '../../services/audio.service';
 import { ConfigService } from '../../services/config.service';
 import { FloatingHeartsComponent } from '../../components/floating-hearts/floating-hearts.component';
+import { AnimeCharacterComponent } from '../../components/anime-character/anime-character.component';
 
 @Component({
   selector: 'app-welcome',
   standalone: true,
-  imports: [CommonModule, FormsModule, FloatingHeartsComponent],
+  imports: [CommonModule, FormsModule, FloatingHeartsComponent, AnimeCharacterComponent],
   template: `
     <div class="welcome-container">
       <app-floating-hearts></app-floating-hearts>
 
-      <div class="welcome-card" *ngIf="config">
-        <!-- Floating hearts & sparkles inside the card -->
-        <div class="card-glow"></div>
-
-        <h1 class="main-title">{{ config.general.title }}</h1>
-        <p class="subtitle">{{ config.general.subtitle }}</p>
-
-        <!-- Unlocking Input Panel -->
-        <div *ngIf="!unlocked" class="unlock-panel">
-          <p class="login-prompt">Who is playing today? ❤️</p>
-          <input
-            type="text"
-            [(ngModel)]="playerName"
-            placeholder="Your Name"
-            class="styled-input"
-            (keyup.enter)="tryUnlock()"
-          />
-          <input
-            type="password"
-            [(ngModel)]="unlockPass"
-            placeholder="Secret Key (Optional)"
-            class="styled-input"
-            (keyup.enter)="tryUnlock()"
-          />
-          <button class="start-btn" (click)="tryUnlock()">
-            Verify My Love
-          </button>
-          <p *ngIf="errorMessage" class="error-msg">{{ errorMessage }}</p>
+      <div class="welcome-layout" *ngIf="config">
+        <!-- Left Character: Boyfriend (desktop) -->
+        <div class="welcome-char">
+          <app-anime-character
+            gender="male"
+            [animation]="maleAnim"
+            [isTalking]="false"
+          ></app-anime-character>
         </div>
 
-        <!-- Start Game Panel -->
-        <div *ngIf="unlocked" class="ready-panel">
-          <p class="greeting">Welcome back, {{ playerName }}! Ready for your quest?</p>
-          <button class="start-btn pulse" (click)="startAdventure()">
-            Start Adventure
-          </button>
+        <!-- Mobile Characters Row (shown above card on mobile) -->
+        <div class="welcome-chars-mobile">
+          <div style="width: 70px;">
+            <app-anime-character
+              gender="male"
+              [animation]="maleAnim"
+              [isTalking]="false"
+            ></app-anime-character>
+          </div>
+          <div style="width: 70px;">
+            <app-anime-character
+              gender="female"
+              [animation]="femaleAnim"
+              [isTalking]="false"
+            ></app-anime-character>
+          </div>
+        </div>
+
+        <div class="welcome-card">
+          <!-- Floating hearts & sparkles inside the card -->
+          <div class="card-glow"></div>
+
+          <h1 class="main-title">{{ config.general.title }}</h1>
+          <p class="subtitle">{{ config.general.subtitle }}</p>
+
+          <!-- Unlocking Input Panel -->
+          <div *ngIf="!unlocked" class="unlock-panel">
+            <p class="login-prompt">Who is playing today? ❤️</p>
+            <input
+              type="text"
+              [(ngModel)]="playerName"
+              placeholder="Your Name"
+              class="styled-input"
+              (keyup.enter)="tryUnlock()"
+            />
+            <input
+              type="password"
+              [(ngModel)]="unlockPass"
+              placeholder="Secret Key (Optional)"
+              class="styled-input"
+              (keyup.enter)="tryUnlock()"
+            />
+            <button class="start-btn" (click)="tryUnlock()">
+              Verify My Love
+            </button>
+            <p *ngIf="errorMessage" class="error-msg">{{ errorMessage }}</p>
+          </div>
+
+          <!-- Start Game Panel -->
+          <div *ngIf="unlocked" class="ready-panel">
+            <p class="greeting">Welcome back, {{ playerName }}! Ready for your quest?</p>
+            <button class="start-btn pulse" (click)="startAdventure()">
+              Start Adventure
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Character: Girlfriend (desktop) -->
+        <div class="welcome-char">
+          <app-anime-character
+            gender="female"
+            [animation]="femaleAnim"
+            [isTalking]="false"
+          ></app-anime-character>
         </div>
       </div>
     </div>
@@ -62,8 +101,50 @@ import { FloatingHeartsComponent } from '../../components/floating-hearts/floati
       display: flex;
       justify-content: center;
       align-items: center;
-      overflow: hidden;
+      overflow-y: auto;
       font-family: 'Outfit', sans-serif;
+      box-sizing: border-box;
+      padding: 20px;
+    }
+
+    .welcome-layout {
+      display: flex;
+      align-items: flex-end;
+      gap: 30px;
+      z-index: 10;
+      max-width: 900px;
+      width: 95%;
+      justify-content: center;
+      position: relative;
+    }
+
+    .welcome-char {
+      width: 140px;
+      transition: all 0.5s ease;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .welcome-chars-mobile {
+      display: none;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 800px) {
+      .welcome-layout {
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+      }
+      .welcome-chars-mobile {
+        display: flex;
+      }
+      .welcome-char {
+        display: none;
+      }
     }
 
     .welcome-card {
@@ -72,14 +153,13 @@ import { FloatingHeartsComponent } from '../../components/floating-hearts/floati
       -webkit-backdrop-filter: blur(15px);
       border: 2px solid rgba(255, 255, 255, 0.25);
       border-radius: 30px;
-      padding: 45px 35px;
-      width: 90%;
-      max-width: 450px;
+      padding: 40px 30px;
+      width: 100%;
+      max-width: 440px;
       text-align: center;
       box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), 
                   0 0 40px rgba(255, 77, 109, 0.2);
       color: white;
-      z-index: 10;
       position: relative;
       animation: fadeIn 1.2s ease-out;
     }
@@ -90,7 +170,7 @@ import { FloatingHeartsComponent } from '../../components/floating-hearts/floati
     }
 
     .main-title {
-      font-size: 2.5rem;
+      font-size: 2.3rem;
       margin: 0 0 10px 0;
       font-weight: 800;
       background: linear-gradient(45deg, #ff4d6d, #ff8da1, #ffd166);
@@ -100,9 +180,9 @@ import { FloatingHeartsComponent } from '../../components/floating-hearts/floati
     }
 
     .subtitle {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       color: #ffccd5;
-      margin-bottom: 30px;
+      margin-bottom: 25px;
       font-weight: 400;
       letter-spacing: 0.5px;
     }
@@ -110,8 +190,9 @@ import { FloatingHeartsComponent } from '../../components/floating-hearts/floati
     .unlock-panel, .ready-panel {
       display: flex;
       flex-direction: column;
-      gap: 15px;
+      gap: 12px;
       align-items: center;
+      width: 100%;
     }
 
     .login-prompt {
@@ -203,6 +284,10 @@ export class WelcomeComponent implements OnInit {
   unlocked = false;
   errorMessage = '';
 
+  // Character Animations on Welcome Screen
+  maleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
+  femaleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
+
   constructor(
     private gameStateService: GameStateService,
     private audioService: AudioService,
@@ -218,6 +303,8 @@ export class WelcomeComponent implements OnInit {
       if (state.currentStage !== 'welcome') {
         this.playerName = this.config.general.girlName;
         this.unlocked = true;
+        this.femaleAnim = 'excited';
+        this.maleAnim = 'laughing';
       }
     });
   }
@@ -225,6 +312,8 @@ export class WelcomeComponent implements OnInit {
   tryUnlock(): void {
     if (!this.playerName.trim()) {
       this.errorMessage = 'Please enter your beautiful name!';
+      this.femaleAnim = 'thinking';
+      this.maleAnim = 'thinking';
       return;
     }
 
@@ -239,19 +328,32 @@ export class WelcomeComponent implements OnInit {
         this.unlocked = true;
         this.errorMessage = '';
         this.audioService.playSFX('media/songs/level_win.mp3');
+        this.femaleAnim = 'laughing';
+        this.maleAnim = 'excited';
       } else {
         this.errorMessage = 'Mmh... that secret key does not match!';
+        this.femaleAnim = 'sad';
+        this.maleAnim = 'thinking';
       }
     } else {
       this.errorMessage = "Sorry, that doesn't look like her name! ❤️";
+      this.femaleAnim = 'sad';
+      this.maleAnim = 'thinking';
     }
   }
 
   startAdventure(): void {
+    // Cheer
+    this.femaleAnim = 'jumping';
+    this.maleAnim = 'jumping';
+    this.audioService.playSFX('media/songs/click.mp3');
+    
     // Start background romantic music
     this.audioService.playMusic(this.config.general.welcomeMusic || 'media/songs/welcome_piano.mp3', true);
     
-    // Progress stage
-    this.gameStateService.setStage('intro-cinematic');
+    // Progress stage with a small delay so they see characters jumping!
+    setTimeout(() => {
+      this.gameStateService.setStage('intro-cinematic');
+    }, 700);
   }
 }

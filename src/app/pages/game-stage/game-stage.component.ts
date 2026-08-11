@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GameStateService, AdventureStage } from '../../services/game-state.service';
 import { ConfigService } from '../../services/config.service';
@@ -69,6 +69,7 @@ type StagePhase = 'pre-chat' | 'playing' | 'post-chat' | 'reward';
             [maleName]="config.general.boyfriendName || 'Him'"
             [femaleName]="config.general.girlName || 'Her'"
             (speakerTalking)="onSpeakerTalking($event)"
+            (lineSelected)="onLineSelected($event)"
             (dialogueFinished)="onDialogueFinished()"
           ></app-dialog-box>
         </div>
@@ -76,29 +77,69 @@ type StagePhase = 'pre-chat' | 'playing' | 'post-chat' | 'reward';
 
       <!-- Gameplay Phase -->
       <div class="gameplay-wrapper" *ngIf="phase === 'playing'">
+        <!-- Cheerleading Characters Panel -->
+        <div class="gameplay-characters">
+          <!-- Male Character (Boyfriend) -->
+          <div class="gameplay-char male left-char">
+            <div class="speech-bubble-mini" *ngIf="maleBubbleText">
+              {{ maleBubbleText }}
+            </div>
+            <app-anime-character
+              gender="male"
+              [animation]="maleAnim"
+              [isTalking]="maleTalking"
+            ></app-anime-character>
+          </div>
+
+          <!-- Female Character (Girlfriend) -->
+          <div class="gameplay-char female right-char">
+            <div class="speech-bubble-mini" *ngIf="femaleBubbleText">
+              {{ femaleBubbleText }}
+            </div>
+            <app-anime-character
+              gender="female"
+              [animation]="femaleAnim"
+              [isTalking]="femaleTalking"
+            ></app-anime-character>
+          </div>
+        </div>
+
+        <!-- Mini-Games and event hook-ups -->
         <app-memory-match
           *ngIf="stageId === 'game-1'"
           (gameWon)="onGameComplete()"
+          (pairMatched)="onGameAction('match')"
+          (pairMismatched)="onGameAction('mismatch')"
         ></app-memory-match>
         
         <app-heart-catcher
           *ngIf="stageId === 'game-2'"
           (gameWon)="onGameComplete()"
+          (heartCaught)="onGameAction('match')"
+          (goldHeartCaught)="onGameAction('gold')"
+          (brokenHeartCaught)="onGameAction('mismatch')"
         ></app-heart-catcher>
 
         <app-puzzle-slide
           *ngIf="stageId === 'game-3'"
           (gameWon)="onGameComplete()"
+          (tileSwapped)="onGameAction('swap')"
+          (tileCorrect)="onGameAction('match')"
         ></app-puzzle-slide>
 
         <app-relationship-quiz
           *ngIf="stageId === 'game-4'"
           (gameWon)="onGameComplete()"
+          (answerCorrect)="onGameAction('match')"
+          (answerWrong)="onGameAction('mismatch')"
         ></app-relationship-quiz>
 
         <app-maze-adventure
           *ngIf="stageId === 'game-5'"
           (gameWon)="onGameComplete()"
+          (playerMoved)="onGameAction('move')"
+          (starCollected)="onGameAction('match')"
+          (wallHit)="onGameAction('mismatch')"
         ></app-maze-adventure>
       </div>
 
@@ -190,14 +231,102 @@ type StagePhase = 'pre-chat' | 'playing' | 'post-chat' | 'reward';
     .gameplay-wrapper {
       flex: 1;
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
       z-index: 10;
       width: 100%;
+      position: relative;
+    }
+
+    /* gameplay characters alignment styles */
+    .gameplay-characters {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 750px;
+      position: absolute;
+      bottom: 15px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .gameplay-char {
+      width: 85px;
+      position: relative;
+      pointer-events: auto;
+      transition: all 0.3s ease;
+    }
+
+    .gameplay-char.left-char {
+      transform: translateX(-15px);
+    }
+
+    .gameplay-char.right-char {
+      transform: translateX(15px);
+    }
+
+    @media (max-width: 900px) {
+      .gameplay-characters {
+        position: relative;
+        bottom: 0;
+        margin-bottom: 8px;
+        justify-content: center;
+        gap: 35px;
+      }
+      .gameplay-char.left-char, .gameplay-char.right-char {
+        transform: none;
+      }
+      .gameplay-char {
+        width: 70px;
+      }
+    }
+
+    /* mini speech bubbles for interactive gameplay comments */
+    .speech-bubble-mini {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #ff4d6d;
+      color: #2b0046;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      animation: popBubble 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 20;
+    }
+
+    .speech-bubble-mini::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px;
+      border-style: solid;
+      border-color: #ff4d6d transparent transparent transparent;
+    }
+
+    .gameplay-char.male .speech-bubble-mini {
+      border-color: #4b779a;
+    }
+
+    .gameplay-char.male .speech-bubble-mini::after {
+      border-color: #4b779a transparent transparent transparent;
+    }
+
+    @keyframes popBubble {
+      from { transform: translateX(-50%) translateY(5px) scale(0.85); opacity: 0; }
+      to { transform: translateX(-50%) translateY(-8px) scale(1); opacity: 1; }
     }
   `]
 })
-export class GameStageComponent implements OnInit {
+export class GameStageComponent implements OnInit, OnDestroy {
   config: any = null;
   stageId!: AdventureStage;
   phase: StagePhase = 'pre-chat';
@@ -208,10 +337,16 @@ export class GameStageComponent implements OnInit {
 
   // Dialogue Data
   activeChatLines: DialogLine[] = [];
-  maleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' = 'idle';
-  femaleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' = 'idle';
+  maleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
+  femaleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
   maleTalking = false;
   femaleTalking = false;
+
+  // Interactive Gameplay Bubble Text
+  femaleBubbleText = '';
+  maleBubbleText = '';
+  private femaleBubbleTimeout: any = null;
+  private maleBubbleTimeout: any = null;
 
   // Reward Data
   activeMemory: MemoryItem | null = null;
@@ -226,6 +361,11 @@ export class GameStageComponent implements OnInit {
     this.config = this.configService.getConfig();
     this.stageId = this.gameStateService.getState().currentStage;
     this.initStage();
+  }
+
+  ngOnDestroy(): void {
+    if (this.femaleBubbleTimeout) clearTimeout(this.femaleBubbleTimeout);
+    if (this.maleBubbleTimeout) clearTimeout(this.maleBubbleTimeout);
   }
 
   private initStage(): void {
@@ -258,22 +398,74 @@ export class GameStageComponent implements OnInit {
     this.phase = 'pre-chat';
   }
 
+  showFemaleBubble(text: string, durationMs = 2500): void {
+    if (this.femaleBubbleTimeout) clearTimeout(this.femaleBubbleTimeout);
+    this.femaleBubbleText = text;
+    this.femaleBubbleTimeout = setTimeout(() => {
+      this.femaleBubbleText = '';
+    }, durationMs);
+  }
+
+  showMaleBubble(text: string, durationMs = 2500): void {
+    if (this.maleBubbleTimeout) clearTimeout(this.maleBubbleTimeout);
+    this.maleBubbleText = text;
+    this.maleBubbleTimeout = setTimeout(() => {
+      this.maleBubbleText = '';
+    }, durationMs);
+  }
+
   onSpeakerTalking(event: { speaker: 'male' | 'female' | 'system', talking: boolean }): void {
     if (event.speaker === 'male') {
       this.maleTalking = event.talking;
-      this.maleAnim = event.talking ? 'talking' : 'idle';
+      if (!event.talking) {
+        this.maleAnim = 'idle';
+      }
       this.femaleTalking = false;
       this.femaleAnim = 'idle';
     } else if (event.speaker === 'female') {
       this.femaleTalking = event.talking;
-      this.femaleAnim = event.talking ? 'talking' : 'idle';
+      if (!event.talking) {
+        this.femaleAnim = 'idle';
+      }
       this.maleTalking = false;
       this.maleAnim = 'idle';
     } else {
       this.maleTalking = false;
       this.femaleTalking = false;
       this.maleAnim = 'idle';
-      this.femaleAnim = 'jumping';
+      if (event.talking) {
+        this.femaleAnim = 'surprised';
+      } else {
+        this.femaleAnim = 'idle';
+      }
+    }
+  }
+
+  onLineSelected(event: { speaker: 'male' | 'female' | 'system', text: string }): void {
+    const textLower = event.text.toLowerCase();
+    let nextAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'talking';
+
+    if (textLower.includes('challenge') || textLower.includes('accept') || textLower.includes('🎉') || textLower.includes('surprise') || textLower.includes('gift')) {
+      nextAnim = 'excited';
+    } else if (textLower.includes('hmm') || textLower.includes('think') || textLower.includes('puzzle') || textLower.includes('history') || textLower.includes('remember')) {
+      nextAnim = 'thinking';
+    } else if (textLower.includes('what') || textLower.includes('?') || textLower.includes('lucky') || textLower.includes('really') || textLower.includes('magic')) {
+      nextAnim = 'surprised';
+    } else if (textLower.includes('told you') || textLower.includes('laugh') || textLower.includes('easy') || textLower.includes('perfect') || textLower.includes('impressed')) {
+      nextAnim = 'laughing';
+    } else if (textLower.includes('sad') || textLower.includes('sorry') || textLower.includes('difficult') || textLower.includes('fail') || textLower.includes('nervous')) {
+      nextAnim = 'sad';
+    }
+
+    if (event.speaker === 'male') {
+      this.maleAnim = nextAnim;
+      this.femaleAnim = 'idle';
+    } else if (event.speaker === 'female') {
+      this.femaleAnim = nextAnim;
+      this.maleAnim = 'idle';
+    } else {
+      this.femaleAnim = 'surprised';
+      this.maleAnim = 'idle';
     }
   }
 
@@ -281,6 +473,32 @@ export class GameStageComponent implements OnInit {
     if (this.phase === 'pre-chat') {
       // Start the gameplay
       this.phase = 'playing';
+      this.femaleAnim = 'idle';
+      this.maleAnim = 'idle';
+      this.femaleBubbleText = '';
+      this.maleBubbleText = '';
+
+      // Trigger a cute start quote!
+      setTimeout(() => {
+        if (this.stageId === 'game-1') {
+          this.femaleAnim = 'thinking';
+          this.showFemaleBubble("Let's see your memory! 🧠");
+        } else if (this.stageId === 'game-2') {
+          this.femaleAnim = 'excited';
+          this.showFemaleBubble("Hearts! Catch them all! ❤️");
+        } else if (this.stageId === 'game-3') {
+          this.femaleAnim = 'thinking';
+          this.showFemaleBubble("A puzzle of us! Put it together! 🧩");
+        } else if (this.stageId === 'game-4') {
+          this.femaleAnim = 'excited';
+          this.showFemaleBubble("Do you remember everything? 😏");
+          this.maleAnim = 'thinking';
+          this.showMaleBubble("Answer carefully!");
+        } else if (this.stageId === 'game-5') {
+          this.femaleAnim = 'excited';
+          this.showFemaleBubble("We are almost there! Find the key! 🗝️");
+        }
+      }, 600);
     } else if (this.phase === 'post-chat') {
       // Load memory data corresponding to gameIndex (memory ID = gameIndex + 1)
       const memoryId = this.gameIndex + 1;
@@ -289,7 +507,99 @@ export class GameStageComponent implements OnInit {
     }
   }
 
+  onGameAction(type: string): void {
+    const isFreq = type === 'move' || (type === 'match' && this.stageId === 'game-2');
+
+    // Throttled or randomized reactions for frequent gameplay events to avoid cluttering screen
+    if (isFreq && Math.random() > 0.15) {
+      if (type === 'move') {
+        this.femaleAnim = 'walking';
+        setTimeout(() => { if (this.femaleAnim === 'walking') this.femaleAnim = 'idle'; }, 400);
+      } else if (type === 'match' && this.stageId === 'game-2') {
+        this.femaleAnim = 'excited';
+        setTimeout(() => { if (this.femaleAnim === 'excited') this.femaleAnim = 'idle'; }, 600);
+      }
+      return;
+    }
+
+    if (type === 'match' || type === 'gold') {
+      const isGold = type === 'gold';
+      if (this.stageId === 'game-1') {
+        this.femaleAnim = 'excited';
+        this.maleAnim = 'laughing';
+        this.showFemaleBubble("Yay! We found a match! 🎉");
+        this.showMaleBubble("Nice memory! 🧠");
+      } else if (this.stageId === 'game-2') {
+        this.femaleAnim = isGold ? 'excited' : 'jumping';
+        this.maleAnim = isGold ? 'jumping' : 'idle';
+        this.showFemaleBubble(isGold ? "Golden heart! Special! ✨" : "Got it! ❤️");
+        if (isGold) this.showMaleBubble("Super catch! 🚀");
+      } else if (this.stageId === 'game-3') {
+        this.femaleAnim = 'excited';
+        this.maleAnim = 'laughing';
+        this.showFemaleBubble("Yes! Perfect spot! 🧩");
+        this.showMaleBubble("Looking good!");
+      } else if (this.stageId === 'game-4') {
+        this.femaleAnim = 'excited';
+        this.maleAnim = 'surprised';
+        this.showFemaleBubble("Told you I know us best! 🥰");
+        this.showMaleBubble("Wow, you remember! 💖");
+      } else if (this.stageId === 'game-5') {
+        this.femaleAnim = 'jumping';
+        this.maleAnim = 'excited';
+        this.showFemaleBubble("Found a star! ⭐");
+        this.showMaleBubble("Great! Keep going!");
+      }
+
+      setTimeout(() => {
+        this.femaleAnim = 'idle';
+        this.maleAnim = 'idle';
+      }, 2000);
+
+    } else if (type === 'mismatch') {
+      if (this.stageId === 'game-1') {
+        this.femaleAnim = 'sad';
+        this.maleAnim = 'thinking';
+        this.showFemaleBubble("Oh no, not a match! 🥺");
+        this.showMaleBubble("Where was it again?");
+      } else if (this.stageId === 'game-2') {
+        this.femaleAnim = 'sad';
+        this.maleAnim = 'surprised';
+        this.showFemaleBubble("Ouch! A broken heart! 😭");
+        this.showMaleBubble("Watch out for those! ⚠️");
+      } else if (this.stageId === 'game-4') {
+        this.femaleAnim = 'sad';
+        this.maleAnim = 'thinking';
+        this.showFemaleBubble("Wait, really? Let me think... 🧐");
+        this.showMaleBubble("Think carefully! 😉");
+      } else if (this.stageId === 'game-5') {
+        this.femaleAnim = 'surprised';
+        this.maleAnim = 'laughing';
+        this.showFemaleBubble("Ouch, a wall! 🧱");
+        this.showMaleBubble("Watch your step! 😄");
+      }
+
+      setTimeout(() => {
+        this.femaleAnim = 'idle';
+        this.maleAnim = 'idle';
+      }, 2000);
+
+    } else if (type === 'swap') {
+      this.femaleAnim = 'thinking';
+      this.showFemaleBubble("Let's see if this piece goes here... 🤔");
+      setTimeout(() => { if (this.femaleAnim === 'thinking') this.femaleAnim = 'idle'; }, 1500);
+    } else if (type === 'move') {
+      this.femaleAnim = 'walking';
+      this.showFemaleBubble("Let me explore... 🗺️");
+      setTimeout(() => { if (this.femaleAnim === 'walking') this.femaleAnim = 'idle'; }, 1200);
+    }
+  }
+
   onGameComplete(): void {
+    // Clear all bubbles first
+    this.femaleBubbleText = '';
+    this.maleBubbleText = '';
+    
     // Game completed, play post-game conversation
     if (this.stageId === 'game-1') {
       this.activeChatLines = this.config.dialogues.game1.post;

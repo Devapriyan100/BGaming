@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { AudioService } from '../../services/audio.service';
 
 export interface DialogLine {
   speaker: 'male' | 'female' | 'system';
@@ -132,6 +133,7 @@ export class DialogBoxComponent implements OnInit, OnChanges, OnDestroy {
 
   @Output() speakerTalking = new EventEmitter<{ speaker: 'male' | 'female' | 'system', talking: boolean }>();
   @Output() dialogueFinished = new EventEmitter<void>();
+  @Output() lineSelected = new EventEmitter<{ speaker: 'male' | 'female' | 'system', text: string }>();
 
   currentIndex = 0;
   currentLine: DialogLine | null = null;
@@ -140,6 +142,8 @@ export class DialogBoxComponent implements OnInit, OnChanges, OnDestroy {
 
   private typeIntervalId: any = null;
   private readonly typingSpeed = 35; // ms per char
+
+  constructor(private audioService: AudioService) {}
 
   ngOnInit(): void {
     this.startDialogue();
@@ -153,6 +157,7 @@ export class DialogBoxComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearTyping();
+    this.audioService.stopSpeaking();
   }
 
   private startDialogue(): void {
@@ -172,6 +177,8 @@ export class DialogBoxComponent implements OnInit, OnChanges, OnDestroy {
     this.displayedText = '';
     this.isTyping = true;
     this.speakerTalking.emit({ speaker: this.currentLine.speaker, talking: true });
+    this.lineSelected.emit({ speaker: this.currentLine.speaker, text: this.currentLine.text });
+    this.audioService.speak(this.currentLine.text, this.currentLine.speaker);
 
     let charIndex = 0;
     const targetText = this.currentLine.text;
@@ -205,6 +212,7 @@ export class DialogBoxComponent implements OnInit, OnChanges, OnDestroy {
   onBoxClick(): void {
     if (this.isTyping) {
       this.finishTyping();
+      this.audioService.stopSpeaking();
     } else {
       this.currentIndex++;
       this.showLine();
