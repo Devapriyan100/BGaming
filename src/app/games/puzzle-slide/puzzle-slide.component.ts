@@ -176,6 +176,8 @@ interface PuzzleTile {
 })
 export class PuzzleSlideComponent implements OnInit {
   @Output() gameWon = new EventEmitter<void>();
+  @Output() tileSwapped = new EventEmitter<void>();
+  @Output() tileCorrect = new EventEmitter<void>();
 
   imageUrl = 'media/photos/memory3.jpg';
   tiles: PuzzleTile[] = [];
@@ -261,7 +263,14 @@ export class PuzzleSlideComponent implements OnInit {
       if (this.selectedTileIndex !== index) {
         // Swap selected tile and clicked tile
         this.swap(this.selectedTileIndex, index);
+        const a = this.selectedTileIndex;
         this.selectedTileIndex = null;
+        this.tileSwapped.emit();
+
+        // Check if either of the swapped tiles is now in correct slot
+        if (this.tiles[index].currentIdx === this.tiles[index].correctIdx || this.tiles[a].currentIdx === this.tiles[a].correctIdx) {
+          this.tileCorrect.emit();
+        }
 
         // Check solve state
         if (this.checkIfSolved()) {

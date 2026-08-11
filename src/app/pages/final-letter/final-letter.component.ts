@@ -72,8 +72,8 @@ type FinalPhase = 'gift-box' | 'video-player' | 'love-letter' | 'end-screen';
       <div *ngIf="phase === 'end-screen'" class="end-stage">
         <!-- Chibi characters waving -->
         <div class="characters-wrap">
-          <app-anime-character gender="male" animation="laughing"></app-anime-character>
-          <app-anime-character gender="female" animation="laughing"></app-anime-character>
+          <app-anime-character gender="male" [animation]="maleAnim"></app-anime-character>
+          <app-anime-character gender="female" [animation]="femaleAnim"></app-anime-character>
         </div>
 
         <!-- End bubble conversation -->
@@ -402,6 +402,10 @@ export class FinalLetterComponent implements OnInit {
   revealedParagraphs = -1;
   letterDone = false;
 
+  // Characters Animations
+  maleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
+  femaleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
+
   constructor(
     private gameStateService: GameStateService,
     private configService: ConfigService,
@@ -452,6 +456,16 @@ export class FinalLetterComponent implements OnInit {
   goToEndScreen(): void {
     this.audioService.playSFX('media/songs/click.mp3');
     this.phase = 'end-screen';
+    
+    // Set initial animations
+    this.femaleAnim = 'thinking';
+    this.maleAnim = 'idle';
+
+    // Transition to laughing after dialog completes visually
+    setTimeout(() => {
+      this.femaleAnim = 'laughing';
+      this.maleAnim = 'laughing';
+    }, 3200);
   }
 
   resetQuest(): void {

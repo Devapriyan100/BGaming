@@ -74,11 +74,18 @@ import { CommonModule } from '@angular/common';
 
             <!-- Mouth -->
             <g class="mouth">
-              <!-- Smiling Mouth -->
-              <path *ngIf="!isTalking && !isLaughing && !isSmiling" d="M 55 80 Q 60 84 65 80" fill="none" stroke="#FF4D6D" stroke-width="2" stroke-linecap="round" />
-              <path *ngIf="isSmiling && !isTalking" d="M 54 78 Q 60 87 66 78" fill="#FF4D6D" stroke="#FF4D6D" stroke-width="1.5" stroke-linecap="round" />
+              <!-- Smiling Mouth (Closed) -->
+              <path *ngIf="!isTalking && !isLaughing && !isSmiling && !isSad && !isThinking && !isSurprised" d="M 55 80 Q 60 84 65 80" fill="none" stroke="#FF4D6D" stroke-width="2" stroke-linecap="round" />
+              <!-- Smiling Mouth (Open) -->
+              <path *ngIf="isSmiling && !isTalking && !isLaughing && !isSad && !isThinking && !isSurprised" d="M 54 78 Q 60 87 66 78" fill="#FF4D6D" stroke="#FF4D6D" stroke-width="1.5" stroke-linecap="round" />
               <!-- Laughing Mouth -->
               <path *ngIf="isLaughing && !isTalking" d="M 53 78 Q 60 92 67 78 Z" fill="#FF4D6D" stroke="#FF4D6D" stroke-width="1" />
+              <!-- Sad/Frowning Mouth -->
+              <path *ngIf="isSad && !isTalking" d="M 55 85 Q 60 79 65 85" fill="none" stroke="#FF4D6D" stroke-width="2.5" stroke-linecap="round" />
+              <!-- Thinking Mouth -->
+              <path *ngIf="isThinking && !isTalking" d="M 55 81 L 65 81" fill="none" stroke="#FF4D6D" stroke-width="2" stroke-linecap="round" />
+              <!-- Surprised Mouth -->
+              <ellipse *ngIf="isSurprised && !isTalking" cx="60" cy="82" rx="4" ry="5.5" fill="#FF4D6D" />
               <!-- Talking Mouth (Animated) -->
               <ellipse *ngIf="isTalking" cx="60" cy="80" rx="3.5" ry="6" fill="#FF4D6D" class="mouth-talk" />
             </g>
@@ -149,7 +156,9 @@ import { CommonModule } from '@angular/common';
                 <circle cx="39" cy="60" r="2" fill="#FFFFFF" />
                 <circle cx="43" cy="67" r="0.8" fill="#FFFFFF" />
                 <!-- Brow -->
-                <path d="M 33 55 C 37 52 43 52 47 55" fill="none" stroke="#2B4353" stroke-width="2" stroke-linecap="round" />
+                <path *ngIf="!isSad && !isThinking" d="M 33 55 C 37 52 43 52 47 55" fill="none" stroke="#2B4353" stroke-width="2" stroke-linecap="round" />
+                <path *ngIf="isSad" d="M 33 52 C 37 55 43 55 47 52" fill="none" stroke="#2B4353" stroke-width="2" stroke-linecap="round" />
+                <path *ngIf="isThinking" d="M 33 53 C 37 51 43 54 47 56" fill="none" stroke="#2B4353" stroke-width="2" stroke-linecap="round" />
               </g>
               <!-- Right Eye -->
               <g class="eye right-eye">
@@ -157,17 +166,26 @@ import { CommonModule } from '@angular/common';
                 <circle cx="77" cy="60" r="2" fill="#FFFFFF" />
                 <circle cx="81" cy="67" r="0.8" fill="#FFFFFF" />
                 <!-- Brow -->
-                <path d="M 73 55 C 77 52 85 52 89 55" fill="none" stroke="#2B4353" stroke-width="2" stroke-linecap="round" />
+                <path *ngIf="!isSad && !isThinking" d="M 73 55 C 77 52 85 52 89 55" fill="none" stroke="#2B4353" stroke-width="2" stroke-linecap="round" />
+                <path *ngIf="isSad" d="M 73 52 C 77 55 85 55 89 52" fill="none" stroke="#2B4353" stroke-width="2" stroke-linecap="round" />
+                <path *ngIf="isThinking" d="M 73 56 C 77 54 85 51 89 53" fill="none" stroke="#2B4353" stroke-width="2" stroke-linecap="round" />
               </g>
             </g>
 
             <!-- Mouth -->
             <g class="mouth">
-              <!-- Smiling Mouth -->
-              <path *ngIf="!isTalking && !isLaughing && !isSmiling" d="M 56 76 Q 60 79 64 76" fill="none" stroke="#C84B31" stroke-width="2" stroke-linecap="round" />
-              <path *ngIf="isSmiling && !isTalking" d="M 54 75 Q 60 84 66 75" fill="#C84B31" stroke="#C84B31" stroke-width="1.5" stroke-linecap="round" />
+              <!-- Default Smile (Closed) -->
+              <path *ngIf="!isTalking && !isLaughing && !isSmiling && !isSad && !isThinking && !isSurprised" d="M 56 76 Q 60 79 64 76" fill="none" stroke="#C84B31" stroke-width="2" stroke-linecap="round" />
+              <!-- Smile (Open) -->
+              <path *ngIf="isSmiling && !isTalking && !isLaughing && !isSad && !isThinking && !isSurprised" d="M 54 75 Q 60 84 66 75" fill="#C84B31" stroke="#C84B31" stroke-width="1.5" stroke-linecap="round" />
               <!-- Laughing Mouth -->
               <path *ngIf="isLaughing && !isTalking" d="M 53 75 Q 60 89 67 75 Z" fill="#C84B31" stroke="#C84B31" stroke-width="1" />
+              <!-- Sad/Frowning Mouth -->
+              <path *ngIf="isSad && !isTalking" d="M 56 80 Q 60 76 64 80" fill="none" stroke="#C84B31" stroke-width="2.5" stroke-linecap="round" />
+              <!-- Thinking Mouth -->
+              <path *ngIf="isThinking && !isTalking" d="M 56 76 L 64 76" fill="none" stroke="#C84B31" stroke-width="2" stroke-linecap="round" />
+              <!-- Surprised Mouth -->
+              <ellipse *ngIf="isSurprised && !isTalking" cx="60" cy="78" rx="3.5" ry="4.5" fill="#C84B31" />
               <!-- Talking Mouth (Animated) -->
               <ellipse *ngIf="isTalking" cx="60" cy="76" rx="3" ry="5.5" fill="#C84B31" class="mouth-talk" />
             </g>
@@ -269,6 +287,48 @@ import { CommonModule } from '@angular/common';
       75% { transform: translateY(1px) rotate(-1deg); }
     }
 
+    /* --- SAD ANIMATION --- */
+    .sad .body-group {
+      animation: slump 2.5s ease-in-out infinite;
+    }
+
+    @keyframes slump {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(3px) scaleY(0.97); }
+    }
+
+    /* --- EXCITED ANIMATION --- */
+    .excited .body-group {
+      animation: bounceExcited 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes bounceExcited {
+      0% { transform: translateY(0) scale(1.02, 0.98); }
+      100% { transform: translateY(-8px) scale(0.98, 1.02); }
+    }
+
+    /* --- THINKING ANIMATION --- */
+    .thinking .body-group {
+      animation: tiltHead 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes tiltHead {
+      0% { transform: rotate(-2.5deg); }
+      100% { transform: rotate(2.5deg); }
+    }
+
+    /* --- SURPRISED ANIMATION --- */
+    .surprised .body-group {
+      animation: jumpSurprised 0.8s ease-out infinite;
+    }
+
+    @keyframes jumpSurprised {
+      0%, 100% { transform: scale(1) translateY(0); }
+      20% { transform: scale(0.9, 1.1) translateY(-14px); }
+      50% { transform: scale(1.05, 0.95) translateY(0); }
+      80% { transform: scale(0.98, 1.02) translateY(-2px); }
+    }
+
     .waving-arm {
       animation: wave 0.3s ease-in-out infinite alternate;
       transform-origin: 80px 95px;
@@ -298,11 +358,15 @@ import { CommonModule } from '@angular/common';
 })
 export class AnimeCharacterComponent implements OnInit, OnChanges {
   @Input() gender: 'male' | 'female' = 'female';
-  @Input() animation: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' = 'idle';
+  @Input() animation: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
   @Input() isTalking = false;
 
   isSmiling = false;
   isLaughing = false;
+  isSad = false;
+  isThinking = false;
+  isSurprised = false;
+  isExcited = false;
 
   ngOnInit(): void {
     this.updateAnimStates();
@@ -315,7 +379,11 @@ export class AnimeCharacterComponent implements OnInit, OnChanges {
   }
 
   private updateAnimStates(): void {
-    this.isSmiling = this.animation === 'idle' || this.animation === 'talking';
+    this.isSmiling = this.animation === 'idle' || this.animation === 'talking' || this.animation === 'excited';
     this.isLaughing = this.animation === 'laughing';
+    this.isSad = this.animation === 'sad';
+    this.isThinking = this.animation === 'thinking';
+    this.isSurprised = this.animation === 'surprised';
+    this.isExcited = this.animation === 'excited';
   }
 }

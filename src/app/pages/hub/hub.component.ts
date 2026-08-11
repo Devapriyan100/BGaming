@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GameStateService, AdventureStage, GameState } from '../../services/game-state.service';
 import { ConfigService } from '../../services/config.service';
 import { AudioService } from '../../services/audio.service';
 import { FloatingHeartsComponent } from '../../components/floating-hearts/floating-hearts.component';
+import { AnimeCharacterComponent } from '../../components/anime-character/anime-character.component';
 
 interface MapLevel {
   index: number;
@@ -17,7 +18,7 @@ interface MapLevel {
 @Component({
   selector: 'app-hub',
   standalone: true,
-  imports: [CommonModule, FloatingHeartsComponent],
+  imports: [CommonModule, FloatingHeartsComponent, AnimeCharacterComponent],
   template: `
     <div class="hub-container" *ngIf="config">
       <app-floating-hearts></app-floating-hearts>
@@ -77,9 +78,19 @@ interface MapLevel {
         <div
           *ngIf="currentLevelPos"
           class="map-avatar"
-          [ngStyle]="{ 'left.%': currentLevelPos.x, 'top.%': currentLevelPos.y - 12 }"
+          [ngStyle]="{ 'left.%': currentLevelPos.x, 'top.%': currentLevelPos.y - 10 }"
         >
-          <div class="avatar-chibi">👧</div>
+          <div class="avatar-chibi-comp" [class.walking]="hubAvatarAnim === 'walking'">
+            <!-- Small speech bubble next to map character -->
+            <div class="map-speech-bubble" *ngIf="mapBubbleText">
+              {{ mapBubbleText }}
+            </div>
+            <app-anime-character
+              gender="female"
+              [animation]="hubAvatarAnim"
+              [isTalking]="false"
+            ></app-anime-character>
+          </div>
           <div class="avatar-pointer"></div>
         </div>
       </div>
@@ -412,14 +423,20 @@ interface MapLevel {
       transition: all 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
 
-    .avatar-chibi {
-      font-size: 2.2rem;
-      animation: bounce 0.6s infinite alternate;
+    .avatar-chibi-comp {
+      width: 65px;
+      margin: 0 auto;
+      position: relative;
+      animation: bounce 0.8s infinite alternate ease-in-out;
+    }
+
+    .avatar-chibi-comp.walking {
+      animation: none;
     }
 
     @keyframes bounce {
       0% { transform: translateY(0); }
-      100% { transform: translateY(-8px); }
+      100% { transform: translateY(-7px); }
     }
 
     .avatar-pointer {
@@ -430,6 +447,41 @@ interface MapLevel {
       border-top: 8px solid #ff4d6d;
       margin: 0 auto;
       margin-top: -2px;
+    }
+
+    /* map speech bubble styles */
+    .map-speech-bubble {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #ff4d6d;
+      color: #2b0046;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      animation: popBubble 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 20;
+    }
+
+    .map-speech-bubble::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 5px;
+      border-style: solid;
+      border-color: #ff4d6d transparent transparent transparent;
+    }
+
+    @keyframes popBubble {
+      from { transform: translateX(-50%) translateY(4px) scale(0.85); opacity: 0; }
+      to { transform: translateX(-50%) translateY(-6px) scale(1); opacity: 1; }
     }
 
     /* Footer Drawer */
@@ -484,6 +536,11 @@ interface MapLevel {
     .secret-btn:hover, .final-btn:hover {
       transform: translateY(-2px);
       box-shadow: 0 6px 18px rgba(255, 77, 109, 0.4);
+    }
+
+    @keyframes pulseBtn {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.04); }
     }
 
     /* Vault Overlay */
@@ -684,7 +741,7 @@ interface MapLevel {
     }
   `]
 })
-export class HubComponent implements OnInit {
+export class HubComponent implements OnInit, OnDestroy {
   config: any = null;
   state!: GameState;
   isMuted = false;
@@ -701,6 +758,12 @@ export class HubComponent implements OnInit {
   ];
 
   currentLevelPos: { x: number; y: number } | null = null;
+
+  // Map Animated Avatar properties
+  hubAvatarAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
+  mapBubbleText = '';
+  private mapBubbleTimeout: any = null;
+  private isNavigating = false;
 
   constructor(
     private gameStateService: GameStateService,
@@ -720,11 +783,39 @@ export class HubComponent implements OnInit {
       this.allGamesCompleted = this.gameStateService.areAllGamesCompleted();
       this.updateAvatarPosition();
     });
+
+    // Welcome bubble text on entry
+    setTimeout(() => {
+      if (this.allGamesCompleted) {
+        this.hubAvatarAnim = 'excited';
+        this.showMapBubble("We did it! Open my gift! 🎁");
+      } else {
+        this.hubAvatarAnim = 'laughing';
+        this.showMapBubble("Choose a challenge node! 💕");
+      }
+    }, 600);
+  }
+
+  ngOnDestroy(): void {
+    if (this.mapBubbleTimeout) clearTimeout(this.mapBubbleTimeout);
+  }
+
+  showMapBubble(text: string, durationMs = 2500): void {
+    if (this.mapBubbleTimeout) clearTimeout(this.mapBubbleTimeout);
+    this.mapBubbleText = text;
+    this.mapBubbleTimeout = setTimeout(() => {
+      this.mapBubbleText = '';
+      if (this.hubAvatarAnim !== 'walking' && this.hubAvatarAnim !== 'sad') {
+        this.hubAvatarAnim = 'idle';
+      }
+    }, durationMs);
   }
 
   private updateAvatarPosition(): void {
+    // If navigating, don't force instant coordinates update
+    if (this.isNavigating) return;
+
     // Find the first uncompleted game index, and place the avatar there.
-    // If all completed, place avatar on the final chest index (last game or middle).
     let targetIndex = this.state.completedGames.indexOf(false);
     if (targetIndex === -1) {
       targetIndex = 4; // Stay at game 5
@@ -748,11 +839,26 @@ export class HubComponent implements OnInit {
   }
 
   selectLevel(lvl: MapLevel): void {
+    if (this.isNavigating) return;
+
     if (this.isUnlocked(lvl.index)) {
+      this.isNavigating = true;
       this.audioService.playSFX('media/songs/click.mp3');
-      this.gameStateService.setStage(lvl.id);
+      
+      // Walking slide traversal!
+      this.hubAvatarAnim = 'walking';
+      this.currentLevelPos = { x: lvl.x, y: lvl.y };
+      this.showMapBubble("On my way! 🚀", 1200);
+
+      // Transition delayed by 900ms to allow glide traversal animation to complete
+      setTimeout(() => {
+        this.isNavigating = false;
+        this.gameStateService.setStage(lvl.id);
+      }, 900);
     } else {
       this.audioService.playSFX('media/songs/error.mp3');
+      this.hubAvatarAnim = 'sad';
+      this.showMapBubble("Unlock the previous games first! 🔒", 2500);
     }
   }
 
@@ -763,6 +869,10 @@ export class HubComponent implements OnInit {
   toggleVault(open: boolean): void {
     this.vaultOpen = open;
     this.audioService.playSFX('media/songs/click.mp3');
+    if (open) {
+      this.hubAvatarAnim = 'excited';
+      this.showMapBubble("Let's look at our memories! 📖", 2000);
+    }
   }
 
   isMemoryUnlocked(memoryId: number): boolean {

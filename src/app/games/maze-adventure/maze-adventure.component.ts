@@ -203,6 +203,9 @@ interface MazeConfig {
 })
 export class MazeAdventureComponent implements OnInit {
   @Output() gameWon = new EventEmitter<void>();
+  @Output() playerMoved = new EventEmitter<void>();
+  @Output() starCollected = new EventEmitter<void>();
+  @Output() wallHit = new EventEmitter<void>();
 
   // Default parameters (fallback)
   grid: number[][] = [
@@ -278,12 +281,14 @@ export class MazeAdventureComponent implements OnInit {
     // Check walls
     if (this.grid[nextRow][nextCol] === 1) {
       this.audioService.playSFX('media/songs/error.mp3');
+      this.wallHit.emit();
       return;
     }
 
     // Perform move
     this.playerPos = [nextRow, nextCol];
     this.audioService.playSFX('media/songs/click.mp3');
+    this.playerMoved.emit();
 
     // Collect star check
     const starIdx = this.stars.findIndex(s => s[0] === nextRow && s[1] === nextCol);
@@ -291,6 +296,7 @@ export class MazeAdventureComponent implements OnInit {
       this.stars.splice(starIdx, 1);
       this.starsCollected++;
       this.audioService.playSFX('media/songs/match.mp3');
+      this.starCollected.emit();
     }
 
     // Reach chest check
