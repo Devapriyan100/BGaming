@@ -9,6 +9,9 @@ export class AudioService {
   private currentMusicSrc = '';
   private globalVolume = 0.5;
   private isMuted = false;
+  private fadingAudios: HTMLAudioElement[] = [];
+  private fadeIntervals: any[] = [];
+
 
   constructor() {
     // Try to load initial mute state
@@ -24,34 +27,85 @@ export class AudioService {
       return; // Already playing
     }
 
-    const startNewMusic = () => {
-      this.currentMusicSrc = src;
-      this.bgMusic = new Audio(src);
-      this.bgMusic.loop = loop;
-      this.bgMusic.volume = this.isMuted ? 0 : this.globalVolume;
-      this.bgMusic.play().catch(err => {
-        // Autoplay policy might block it until a user interaction
-        console.warn('Audio play blocked by browser. Will play after user interaction.', err);
-      });
-    };
+    const oldAudio = this.bgMusic;
+    if (oldAudio) {
+      // Pause any existing fading ones
+      this.stopFadingAudios();
 
-    if (this.bgMusic && !this.bgMusic.paused) {
-      this.fadeOut(this.bgMusic, 800, () => {
-        this.bgMusic = null;
-        startNewMusic();
-      });
-    } else {
-      startNewMusic();
+      // Start fade out of old music
+      this.fadingAudios.push(oldAudio);
+      const startVolume = oldAudio.volume;
+      if (startVolume === 0 || this.isMuted) {
+        oldAudio.pause();
+        this.fadingAudios = [];
+      } else {
+        const stepMs = 50;
+        const durationMs = 800;
+        const steps = durationMs / stepMs;
+        const volumeStep = startVolume / steps;
+        const intervalId = setInterval(() => {
+          const nextVolume = oldAudio.volume - volumeStep;
+          if (nextVolume <= 0) {
+            oldAudio.volume = 0;
+            oldAudio.pause();
+            clearInterval(intervalId);
+            const idx = this.fadeIntervals.indexOf(intervalId);
+            if (idx > -1) this.fadeIntervals.splice(idx, 1);
+            const aIdx = this.fadingAudios.indexOf(oldAudio);
+            if (aIdx > -1) this.fadingAudios.splice(aIdx, 1);
+          } else {
+            oldAudio.volume = nextVolume;
+          }
+        }, stepMs);
+        this.fadeIntervals.push(intervalId);
+      }
     }
+
+    // Play new music
+    this.currentMusicSrc = src;
+    this.bgMusic = new Audio(src);
+    this.bgMusic.loop = loop;
+    this.bgMusic.volume = this.isMuted ? 0 : this.globalVolume;
+    this.bgMusic.play().catch(err => {
+      console.warn('Audio play blocked by browser. Will play after user interaction.', err);
+    });
   }
 
   stopMusic(): void {
     if (this.bgMusic) {
-      this.fadeOut(this.bgMusic, 800, () => {
-        this.bgMusic?.pause();
-        this.bgMusic = null;
-        this.currentMusicSrc = '';
-      });
+      const oldAudio = this.bgMusic;
+      this.bgMusic = null;
+      this.currentMusicSrc = '';
+
+      // Pause existing fading ones
+      this.stopFadingAudios();
+
+      this.fadingAudios.push(oldAudio);
+      const startVolume = oldAudio.volume;
+      if (startVolume === 0 || this.isMuted) {
+        oldAudio.pause();
+        this.fadingAudios = [];
+      } else {
+        const stepMs = 50;
+        const durationMs = 800;
+        const steps = durationMs / stepMs;
+        const volumeStep = startVolume / steps;
+        const intervalId = setInterval(() => {
+          const nextVolume = oldAudio.volume - volumeStep;
+          if (nextVolume <= 0) {
+            oldAudio.volume = 0;
+            oldAudio.pause();
+            clearInterval(intervalId);
+            const idx = this.fadeIntervals.indexOf(intervalId);
+            if (idx > -1) this.fadeIntervals.splice(idx, 1);
+            const aIdx = this.fadingAudios.indexOf(oldAudio);
+            if (aIdx > -1) this.fadingAudios.splice(aIdx, 1);
+          } else {
+            oldAudio.volume = nextVolume;
+          }
+        }, stepMs);
+        this.fadeIntervals.push(intervalId);
+      }
     }
   }
 
@@ -169,34 +223,14 @@ export class AudioService {
     }
   }
 
-  private fadeOut(audio: HTMLAudioElement, durationMs: number, callback: () => void): void {
-    const startVolume = audio.volume;
-    if (startVolume === 0 || this.isMuted) {
-      audio.pause();
-      callback();
-      return;
-    }
-
-    const stepMs = 50;
-    const steps = durationMs / stepMs;
-    const volumeStep = startVolume / steps;
-
-    let currentStep = 0;
-    const interval = setInterval(() => {
-      if (!audio) {
-        clearInterval(interval);
-        return;
-      }
-      const nextVolume = audio.volume - volumeStep;
-      if (nextVolume <= 0) {
-        audio.volume = 0;
+  private stopFadingAudios(): void {
+    this.fadingAudios.forEach(audio => {
+      try {
         audio.pause();
-        clearInterval(interval);
-        callback();
-      } else {
-        audio.volume = nextVolume;
-      }
-      currentStep++;
-    }, stepMs);
+      } catch (e) {}
+    });
+    this.fadingAudios = [];
+    this.fadeIntervals.forEach(id => clearInterval(id));
+    this.fadeIntervals = [];
   }
 }

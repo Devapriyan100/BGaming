@@ -348,6 +348,11 @@ export class GameStageComponent implements OnInit, OnDestroy {
   private femaleBubbleTimeout: any = null;
   private maleBubbleTimeout: any = null;
 
+  // Animation timeouts to prevent overlapping states
+  private femaleAnimTimeout: any = null;
+  private maleAnimTimeout: any = null;
+  private startQuoteTimeout: any = null;
+
   // Reward Data
   activeMemory: MemoryItem | null = null;
 
@@ -366,6 +371,35 @@ export class GameStageComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.femaleBubbleTimeout) clearTimeout(this.femaleBubbleTimeout);
     if (this.maleBubbleTimeout) clearTimeout(this.maleBubbleTimeout);
+    if (this.femaleAnimTimeout) clearTimeout(this.femaleAnimTimeout);
+    if (this.maleAnimTimeout) clearTimeout(this.maleAnimTimeout);
+    if (this.startQuoteTimeout) clearTimeout(this.startQuoteTimeout);
+  }
+
+  setFemaleAnimation(anim: any, durationMs?: number): void {
+    if (this.femaleAnimTimeout) {
+      clearTimeout(this.femaleAnimTimeout);
+      this.femaleAnimTimeout = null;
+    }
+    this.femaleAnim = anim;
+    if (durationMs) {
+      this.femaleAnimTimeout = setTimeout(() => {
+        this.femaleAnim = 'idle';
+      }, durationMs);
+    }
+  }
+
+  setMaleAnimation(anim: any, durationMs?: number): void {
+    if (this.maleAnimTimeout) {
+      clearTimeout(this.maleAnimTimeout);
+      this.maleAnimTimeout = null;
+    }
+    this.maleAnim = anim;
+    if (durationMs) {
+      this.maleAnimTimeout = setTimeout(() => {
+        this.maleAnim = 'idle';
+      }, durationMs);
+    }
   }
 
   private initStage(): void {
@@ -418,25 +452,25 @@ export class GameStageComponent implements OnInit, OnDestroy {
     if (event.speaker === 'male') {
       this.maleTalking = event.talking;
       if (!event.talking) {
-        this.maleAnim = 'idle';
+        this.setMaleAnimation('idle');
       }
       this.femaleTalking = false;
-      this.femaleAnim = 'idle';
+      this.setFemaleAnimation('idle');
     } else if (event.speaker === 'female') {
       this.femaleTalking = event.talking;
       if (!event.talking) {
-        this.femaleAnim = 'idle';
+        this.setFemaleAnimation('idle');
       }
       this.maleTalking = false;
-      this.maleAnim = 'idle';
+      this.setMaleAnimation('idle');
     } else {
       this.maleTalking = false;
       this.femaleTalking = false;
-      this.maleAnim = 'idle';
+      this.setMaleAnimation('idle');
       if (event.talking) {
-        this.femaleAnim = 'surprised';
+        this.setFemaleAnimation('surprised');
       } else {
-        this.femaleAnim = 'idle';
+        this.setFemaleAnimation('idle');
       }
     }
   }
@@ -458,14 +492,14 @@ export class GameStageComponent implements OnInit, OnDestroy {
     }
 
     if (event.speaker === 'male') {
-      this.maleAnim = nextAnim;
-      this.femaleAnim = 'idle';
+      this.setMaleAnimation(nextAnim);
+      this.setFemaleAnimation('idle');
     } else if (event.speaker === 'female') {
-      this.femaleAnim = nextAnim;
-      this.maleAnim = 'idle';
+      this.setFemaleAnimation(nextAnim);
+      this.setMaleAnimation('idle');
     } else {
-      this.femaleAnim = 'surprised';
-      this.maleAnim = 'idle';
+      this.setFemaleAnimation('surprised');
+      this.setMaleAnimation('idle');
     }
   }
 
@@ -473,29 +507,30 @@ export class GameStageComponent implements OnInit, OnDestroy {
     if (this.phase === 'pre-chat') {
       // Start the gameplay
       this.phase = 'playing';
-      this.femaleAnim = 'idle';
-      this.maleAnim = 'idle';
+      this.setFemaleAnimation('idle');
+      this.setMaleAnimation('idle');
       this.femaleBubbleText = '';
       this.maleBubbleText = '';
 
       // Trigger a cute start quote!
-      setTimeout(() => {
+      if (this.startQuoteTimeout) clearTimeout(this.startQuoteTimeout);
+      this.startQuoteTimeout = setTimeout(() => {
         if (this.stageId === 'game-1') {
-          this.femaleAnim = 'thinking';
+          this.setFemaleAnimation('thinking', 2000);
           this.showFemaleBubble("Let's see your memory! 🧠");
         } else if (this.stageId === 'game-2') {
-          this.femaleAnim = 'excited';
+          this.setFemaleAnimation('excited', 2000);
           this.showFemaleBubble("Hearts! Catch them all! ❤️");
         } else if (this.stageId === 'game-3') {
-          this.femaleAnim = 'thinking';
+          this.setFemaleAnimation('thinking', 2000);
           this.showFemaleBubble("A puzzle of us! Put it together! 🧩");
         } else if (this.stageId === 'game-4') {
-          this.femaleAnim = 'excited';
+          this.setFemaleAnimation('excited', 2000);
           this.showFemaleBubble("Do you remember everything? 😏");
-          this.maleAnim = 'thinking';
+          this.setMaleAnimation('thinking', 2000);
           this.showMaleBubble("Answer carefully!");
         } else if (this.stageId === 'game-5') {
-          this.femaleAnim = 'excited';
+          this.setFemaleAnimation('excited', 2000);
           this.showFemaleBubble("We are almost there! Find the key! 🗝️");
         }
       }, 600);
@@ -513,11 +548,9 @@ export class GameStageComponent implements OnInit, OnDestroy {
     // Throttled or randomized reactions for frequent gameplay events to avoid cluttering screen
     if (isFreq && Math.random() > 0.15) {
       if (type === 'move') {
-        this.femaleAnim = 'walking';
-        setTimeout(() => { if (this.femaleAnim === 'walking') this.femaleAnim = 'idle'; }, 400);
+        this.setFemaleAnimation('walking', 400);
       } else if (type === 'match' && this.stageId === 'game-2') {
-        this.femaleAnim = 'excited';
-        setTimeout(() => { if (this.femaleAnim === 'excited') this.femaleAnim = 'idle'; }, 600);
+        this.setFemaleAnimation('excited', 600);
       }
       return;
     }
@@ -525,73 +558,61 @@ export class GameStageComponent implements OnInit, OnDestroy {
     if (type === 'match' || type === 'gold') {
       const isGold = type === 'gold';
       if (this.stageId === 'game-1') {
-        this.femaleAnim = 'excited';
-        this.maleAnim = 'laughing';
+        this.setFemaleAnimation('excited', 2000);
+        this.setMaleAnimation('laughing', 2000);
         this.showFemaleBubble("Yay! We found a match! 🎉");
         this.showMaleBubble("Nice memory! 🧠");
       } else if (this.stageId === 'game-2') {
-        this.femaleAnim = isGold ? 'excited' : 'jumping';
-        this.maleAnim = isGold ? 'jumping' : 'idle';
+        this.setFemaleAnimation(isGold ? 'excited' : 'jumping', 2000);
+        this.setMaleAnimation(isGold ? 'jumping' : 'idle', 2000);
         this.showFemaleBubble(isGold ? "Golden heart! Special! ✨" : "Got it! ❤️");
         if (isGold) this.showMaleBubble("Super catch! 🚀");
       } else if (this.stageId === 'game-3') {
-        this.femaleAnim = 'excited';
-        this.maleAnim = 'laughing';
+        this.setFemaleAnimation('excited', 2000);
+        this.setMaleAnimation('laughing', 2000);
         this.showFemaleBubble("Yes! Perfect spot! 🧩");
         this.showMaleBubble("Looking good!");
       } else if (this.stageId === 'game-4') {
-        this.femaleAnim = 'excited';
-        this.maleAnim = 'surprised';
+        this.setFemaleAnimation('excited', 2000);
+        this.setMaleAnimation('surprised', 2000);
         this.showFemaleBubble("Told you I know us best! 🥰");
         this.showMaleBubble("Wow, you remember! 💖");
       } else if (this.stageId === 'game-5') {
-        this.femaleAnim = 'jumping';
-        this.maleAnim = 'excited';
+        this.setFemaleAnimation('jumping', 2000);
+        this.setMaleAnimation('excited', 2000);
         this.showFemaleBubble("Found a star! ⭐");
         this.showMaleBubble("Great! Keep going!");
       }
 
-      setTimeout(() => {
-        this.femaleAnim = 'idle';
-        this.maleAnim = 'idle';
-      }, 2000);
-
     } else if (type === 'mismatch') {
       if (this.stageId === 'game-1') {
-        this.femaleAnim = 'sad';
-        this.maleAnim = 'thinking';
+        this.setFemaleAnimation('sad', 2000);
+        this.setMaleAnimation('thinking', 2000);
         this.showFemaleBubble("Oh no, not a match! 🥺");
         this.showMaleBubble("Where was it again?");
       } else if (this.stageId === 'game-2') {
-        this.femaleAnim = 'sad';
-        this.maleAnim = 'surprised';
+        this.setFemaleAnimation('sad', 2000);
+        this.setMaleAnimation('surprised', 2000);
         this.showFemaleBubble("Ouch! A broken heart! 😭");
         this.showMaleBubble("Watch out for those! ⚠️");
       } else if (this.stageId === 'game-4') {
-        this.femaleAnim = 'sad';
-        this.maleAnim = 'thinking';
+        this.setFemaleAnimation('sad', 2000);
+        this.setMaleAnimation('thinking', 2000);
         this.showFemaleBubble("Wait, really? Let me think... 🧐");
         this.showMaleBubble("Think carefully! 😉");
       } else if (this.stageId === 'game-5') {
-        this.femaleAnim = 'surprised';
-        this.maleAnim = 'laughing';
+        this.setFemaleAnimation('surprised', 2000);
+        this.setMaleAnimation('laughing', 2000);
         this.showFemaleBubble("Ouch, a wall! 🧱");
         this.showMaleBubble("Watch your step! 😄");
       }
 
-      setTimeout(() => {
-        this.femaleAnim = 'idle';
-        this.maleAnim = 'idle';
-      }, 2000);
-
     } else if (type === 'swap') {
-      this.femaleAnim = 'thinking';
+      this.setFemaleAnimation('thinking', 1500);
       this.showFemaleBubble("Let's see if this piece goes here... 🤔");
-      setTimeout(() => { if (this.femaleAnim === 'thinking') this.femaleAnim = 'idle'; }, 1500);
     } else if (type === 'move') {
-      this.femaleAnim = 'walking';
+      this.setFemaleAnimation('walking', 1200);
       this.showFemaleBubble("Let me explore... 🗺️");
-      setTimeout(() => { if (this.femaleAnim === 'walking') this.femaleAnim = 'idle'; }, 1200);
     }
   }
 
@@ -599,7 +620,7 @@ export class GameStageComponent implements OnInit, OnDestroy {
     // Clear all bubbles first
     this.femaleBubbleText = '';
     this.maleBubbleText = '';
-    
+
     // Game completed, play post-game conversation
     if (this.stageId === 'game-1') {
       this.activeChatLines = this.config.dialogues.game1.post;

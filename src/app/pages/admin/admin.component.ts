@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GameStateService } from '../../services/game-state.service';
@@ -11,6 +11,11 @@ import { AudioService } from '../../services/audio.service';
   imports: [CommonModule, FormsModule],
   template: `
     <div class="admin-container" *ngIf="config">
+      <!-- Premium Custom Toast Banner -->
+      <div class="toast-banner" *ngIf="toastMessage" [ngClass]="toastType">
+        {{ toastMessage }}
+      </div>
+
       <div class="admin-card">
         <div class="admin-header">
           <h2>⚙️ Love Quest Config Admin</h2>
@@ -121,6 +126,42 @@ import { AudioService } from '../../services/audio.service';
       box-sizing: border-box;
       font-family: 'Outfit', sans-serif;
       color: #2b0046;
+      position: relative;
+    }
+
+    /* Custom Toast Banner styles */
+    .toast-banner {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 28px;
+      border-radius: 25px;
+      font-weight: bold;
+      font-size: 1rem;
+      z-index: 10000;
+      color: white;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 2px solid white;
+    }
+
+    .toast-banner.success {
+      background: linear-gradient(45deg, #06d6a0, #00b4d8);
+    }
+
+    .toast-banner.info {
+      background: linear-gradient(45deg, #118ab2, #ffd166);
+      color: #2b0046;
+    }
+
+    .toast-banner.error {
+      background: linear-gradient(45deg, #ff4d6d, #ff758f);
+    }
+
+    @keyframes popUp {
+      from { transform: translate(-50%, 20px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
     }
 
     .admin-card {
@@ -304,9 +345,13 @@ import { AudioService } from '../../services/audio.service';
     }
   `]
 })
-export class AdminComponent implements OnInit {
+export class AdminComponent implements OnInit, OnDestroy {
   config: any = null;
   letterText = '';
+
+  toastMessage = '';
+  toastType: 'success' | 'info' | 'error' = 'success';
+  private toastTimeout: any = null;
 
   constructor(
     private gameStateService: GameStateService,
@@ -327,6 +372,12 @@ export class AdminComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    if (this.toastTimeout) {
+      clearTimeout(this.toastTimeout);
+    }
+  }
+
   private initText(): void {
     if (this.config?.loveLetter?.paragraphs) {
       this.letterText = this.config.loveLetter.paragraphs.join('\n');
@@ -338,22 +389,34 @@ export class AdminComponent implements OnInit {
     this.config.loveLetter.paragraphs = newVal.split('\n').filter(p => p.trim() !== '');
   }
 
+  showToast(msg: string, type: 'success' | 'info' | 'error' = 'success'): void {
+    this.toastMessage = msg;
+    this.toastType = type;
+    if (this.toastTimeout) clearTimeout(this.toastTimeout);
+    this.toastTimeout = setTimeout(() => {
+      this.toastMessage = '';
+    }, 4000);
+  }
+
   saveConfig(): void {
     this.configService.updateConfig(this.config);
     this.audioService.playSFX('media/songs/level_win.mp3');
-    alert('Config saved to browser memory! Click "Back to Game" to test.');
+    this.showToast('Config saved to browser memory! Click "Back to Game" to test.', 'success');
   }
 
   unlockAll(): void {
     this.gameStateService.unlockAll();
     this.audioService.playSFX('media/songs/level_win.mp3');
-    alert('All games unlocked! Open the map hub to view the Final Gift box and Vault.');
+    this.showToast('All games unlocked! Open the map hub to view the Final Gift box and Vault.', 'success');
   }
 
   resetState(): void {
     this.gameStateService.resetProgress();
     this.audioService.playSFX('media/songs/error.mp3');
-    alert('All local storage save states reset! You will start from the welcome screen.');
+    this.showToast('All save progress reset! Returning to welcome screen.', 'error');
+    setTimeout(() => {
+      window.location.reload();
+    }, 1800);
   }
 
   downloadConfig(): void {

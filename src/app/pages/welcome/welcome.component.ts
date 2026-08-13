@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GameStateService } from '../../services/game-state.service';
@@ -277,16 +278,20 @@ import { AnimeCharacterComponent } from '../../components/anime-character/anime-
     }
   `]
 })
-export class WelcomeComponent implements OnInit {
+export class WelcomeComponent implements OnInit, OnDestroy {
   config: any = null;
   playerName = '';
   unlockPass = '';
   unlocked = false;
   errorMessage = '';
+  isNavigating = false;
 
   // Character Animations on Welcome Screen
   maleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
-  femaleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
+  femaleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' = 'idle';
+
+  private startAdventureTimeout: any = null;
+
 
   constructor(
     private gameStateService: GameStateService,
@@ -342,7 +347,16 @@ export class WelcomeComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    if (this.startAdventureTimeout) {
+      clearTimeout(this.startAdventureTimeout);
+    }
+  }
+
   startAdventure(): void {
+    if (this.isNavigating) return;
+    this.isNavigating = true;
+
     // Cheer
     this.femaleAnim = 'jumping';
     this.maleAnim = 'jumping';
@@ -352,7 +366,8 @@ export class WelcomeComponent implements OnInit {
     this.audioService.playMusic(this.config.general.welcomeMusic || 'media/songs/welcome_piano.mp3', true);
     
     // Progress stage with a small delay so they see characters jumping!
-    setTimeout(() => {
+    if (this.startAdventureTimeout) clearTimeout(this.startAdventureTimeout);
+    this.startAdventureTimeout = setTimeout(() => {
       this.gameStateService.setStage('intro-cinematic');
     }, 700);
   }

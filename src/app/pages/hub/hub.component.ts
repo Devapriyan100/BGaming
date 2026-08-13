@@ -897,11 +897,15 @@ export class HubComponent implements OnInit, OnDestroy {
   }
 
   triggerFinalCinematic(): void {
+    if (this.isNavigating) return;
+    this.isNavigating = true;
     this.audioService.playSFX('media/songs/click.mp3');
     this.gameStateService.setStage('final-cinematic');
   }
 
   triggerSecretMode(): void {
+    if (this.isNavigating) return;
+    this.isNavigating = true;
     this.audioService.playSFX('media/songs/click.mp3');
     this.gameStateService.setStage('secret-mode');
   }

@@ -48,6 +48,16 @@ interface Card {
 
       <!-- Quick Reset Button -->
       <button class="reset-btn" (click)="resetGame()">Restart Game</button>
+
+      <!-- Premium Custom Game-Over Overlay -->
+      <div class="game-over-overlay" *ngIf="isGameOver">
+        <div class="game-over-card animate-pop">
+          <div class="broken-heart-icon">💔</div>
+          <h3>Time's Up!</h3>
+          <p>Don't worry, my love! Let's try again to unlock this memory. ❤️</p>
+          <button class="retry-btn" (click)="resetGame()">Try Again</button>
+        </div>
+      </div>
     </div>
   `,
   styles: [`
@@ -58,6 +68,7 @@ interface Card {
       text-align: center;
       font-family: 'Outfit', sans-serif;
       color: white;
+      position: relative;
     }
 
     .game-header {
@@ -166,6 +177,88 @@ interface Card {
       background: rgba(255, 255, 255, 0.25);
       transform: translateY(-1px);
     }
+
+    /* Game Over Custom Modal Overlay */
+    .game-over-overlay {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      width: calc(100% + 20px);
+      height: calc(100% + 20px);
+      background: rgba(17, 0, 28, 0.85);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 20px;
+      z-index: 100;
+    }
+
+    .game-over-card {
+      background: white;
+      color: #2b0046;
+      padding: 35px 25px;
+      border-radius: 20px;
+      border: 3px solid #ffccd5;
+      max-width: 320px;
+      width: 90%;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+
+    .animate-pop {
+      animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .broken-heart-icon {
+      font-size: 3.5rem;
+      margin-bottom: 12px;
+      animation: wobbleHeart 1.5s infinite alternate ease-in-out;
+    }
+
+    @keyframes wobbleHeart {
+      0% { transform: scale(1) rotate(-5deg); }
+      100% { transform: scale(1.1) rotate(5deg); }
+    }
+
+    .game-over-card h3 {
+      margin: 0 0 10px 0;
+      color: #ff4d6d;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .game-over-card p {
+      margin: 0 0 20px 0;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      color: #555;
+    }
+
+    .retry-btn {
+      background: linear-gradient(45deg, #ff4d6d, #ff758f);
+      color: white;
+      border: none;
+      padding: 10px 28px;
+      font-weight: bold;
+      font-size: 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .retry-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 77, 109, 0.6);
+    }
   `]
 })
 export class MemoryMatchComponent implements OnInit, OnDestroy {
@@ -177,6 +270,7 @@ export class MemoryMatchComponent implements OnInit, OnDestroy {
   timeLeft = 60;
   matchCount = 0;
   totalPairs = 8;
+  isGameOver = false;
 
   private activeCards: Card[] = [];
   private timerIntervalId: any = null;
@@ -207,6 +301,7 @@ export class MemoryMatchComponent implements OnInit, OnDestroy {
     this.clearTimer();
     this.matchCount = 0;
     this.activeCards = [];
+    this.isGameOver = false;
     
     const config = this.configService.getConfig();
     this.timeLeft = config?.games?.memory?.timeLimit || 60;
@@ -233,8 +328,7 @@ export class MemoryMatchComponent implements OnInit, OnDestroy {
       if (this.timeLeft <= 0) {
         this.clearTimer();
         this.audioService.playSFX('media/songs/error.mp3');
-        alert('Time is up! Let us try again ❤️');
-        this.resetGame();
+        this.isGameOver = true;
       }
     }, 1000);
   }
@@ -247,7 +341,7 @@ export class MemoryMatchComponent implements OnInit, OnDestroy {
   }
 
   flipCard(card: Card): void {
-    if (card.flipped || card.matched || this.activeCards.length >= 2) {
+    if (this.isGameOver || card.flipped || card.matched || this.activeCards.length >= 2) {
       return;
     }
 

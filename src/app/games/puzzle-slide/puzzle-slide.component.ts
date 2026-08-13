@@ -245,11 +245,6 @@ export class PuzzleSlideComponent implements OnInit {
     const tempBg = this.tiles[idxA].bgPos;
     this.tiles[idxA].bgPos = this.tiles[idxB].bgPos;
     this.tiles[idxB].bgPos = tempBg;
-
-    // Swap correct indices
-    const tempCorrect = this.tiles[idxA].correctIdx;
-    this.tiles[idxA].correctIdx = this.tiles[idxB].correctIdx;
-    this.tiles[idxB].correctIdx = tempCorrect;
   }
 
   selectTile(index: number): void {

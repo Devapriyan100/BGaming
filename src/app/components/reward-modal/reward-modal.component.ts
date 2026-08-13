@@ -231,6 +231,7 @@ export class RewardModalComponent implements OnInit, OnDestroy {
   private ctx!: CanvasRenderingContext2D;
   private animationId = 0;
   private particles: any[] = [];
+  private isSubmitted = false;
 
   constructor(private audioService: AudioService) {}
 
@@ -307,6 +308,8 @@ export class RewardModalComponent implements OnInit, OnDestroy {
   };
 
   closeModal(): void {
+    if (this.isSubmitted) return;
+    this.isSubmitted = true;
     // Resume hub music
     this.audioService.playMusic('media/songs/hub_piano.mp3', true);
     this.completed.emit();

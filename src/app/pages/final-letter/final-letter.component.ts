@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { GameStateService } from '../../services/game-state.service';
 import { ConfigService } from '../../services/config.service';
@@ -393,7 +394,7 @@ type FinalPhase = 'gift-box' | 'video-player' | 'love-letter' | 'end-screen';
     }
   `]
 })
-export class FinalLetterComponent implements OnInit {
+export class FinalLetterComponent implements OnInit, OnDestroy {
   config: any = null;
   phase: FinalPhase = 'gift-box';
   isBoxShaking = true;
@@ -406,6 +407,12 @@ export class FinalLetterComponent implements OnInit {
   maleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
   femaleAnim: 'idle' | 'walking' | 'jumping' | 'breathing' | 'talking' | 'laughing' | 'blinking' | 'sad' | 'excited' | 'thinking' | 'surprised' = 'idle';
 
+  // Timer handles for memory leak cleanup
+  private giftBoxTimeout: any = null;
+  private letterIntervalId: any = null;
+  private letterDoneTimeout: any = null;
+  private endAnimTimeout: any = null;
+
   constructor(
     private gameStateService: GameStateService,
     private configService: ConfigService,
@@ -416,6 +423,13 @@ export class FinalLetterComponent implements OnInit {
     this.config = this.configService.getConfig();
   }
 
+  ngOnDestroy(): void {
+    if (this.giftBoxTimeout) clearTimeout(this.giftBoxTimeout);
+    if (this.letterIntervalId) clearInterval(this.letterIntervalId);
+    if (this.letterDoneTimeout) clearTimeout(this.letterDoneTimeout);
+    if (this.endAnimTimeout) clearTimeout(this.endAnimTimeout);
+  }
+
   openGiftBox(): void {
     this.isBoxShaking = false;
     this.audioService.playSFX('media/songs/level_win.mp3');
@@ -423,7 +437,8 @@ export class FinalLetterComponent implements OnInit {
     // Switch background music to final birthday track
     this.audioService.playMusic(this.config.finalBirthdaySong || 'media/songs/birthday_final.mp3', true);
 
-    setTimeout(() => {
+    if (this.giftBoxTimeout) clearTimeout(this.giftBoxTimeout);
+    this.giftBoxTimeout = setTimeout(() => {
       this.phase = 'video-player';
     }, 800);
   }
@@ -440,13 +455,16 @@ export class FinalLetterComponent implements OnInit {
     const paras = this.config.loveLetter.paragraphs;
     let i = 0;
 
-    const interval = setInterval(() => {
+    if (this.letterIntervalId) clearInterval(this.letterIntervalId);
+    this.letterIntervalId = setInterval(() => {
       this.revealedParagraphs = i;
       this.audioService.playSFX('media/songs/click.mp3');
       i++;
       if (i >= paras.length) {
-        clearInterval(interval);
-        setTimeout(() => {
+        clearInterval(this.letterIntervalId);
+        this.letterIntervalId = null;
+        if (this.letterDoneTimeout) clearTimeout(this.letterDoneTimeout);
+        this.letterDoneTimeout = setTimeout(() => {
           this.letterDone = true;
         }, 1000);
       }
@@ -462,7 +480,8 @@ export class FinalLetterComponent implements OnInit {
     this.maleAnim = 'idle';
 
     // Transition to laughing after dialog completes visually
-    setTimeout(() => {
+    if (this.endAnimTimeout) clearTimeout(this.endAnimTimeout);
+    this.endAnimTimeout = setTimeout(() => {
       this.femaleAnim = 'laughing';
       this.maleAnim = 'laughing';
     }, 3200);

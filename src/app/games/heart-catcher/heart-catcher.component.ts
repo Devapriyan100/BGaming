@@ -32,6 +32,17 @@ interface FallingItem {
           <button class="ctrl-btn" (touchstart)="moveLeft(true)" (touchend)="moveLeft(false)">◀</button>
           <button class="ctrl-btn" (touchstart)="moveRight(true)" (touchend)="moveRight(false)">▶</button>
         </div>
+
+        <!-- Custom Game Over Overlay -->
+        <div class="game-over-overlay" *ngIf="isGameOver">
+          <div class="game-over-card animate-pop">
+            <div class="broken-heart-icon">💔</div>
+            <h3>Time's Up!</h3>
+            <p>Score: <strong>{{ score }}</strong> / {{ targetScore }}</p>
+            <p>Try again to catch more hearts! ❤️</p>
+            <button class="retry-btn" (click)="resetGame()">Try Again</button>
+          </div>
+        </div>
       </div>
       <p class="guide-text">Use Left/Right keys, click/drag, or use buttons to catch the hearts! Avoid black hearts! 🖤</p>
     </div>
@@ -111,6 +122,87 @@ interface FallingItem {
         display: flex;
       }
     }
+
+    /* Custom Game Over Overlay styles */
+    .game-over-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(17, 0, 28, 0.85);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .game-over-card {
+      background: white;
+      color: #2b0046;
+      padding: 25px 20px;
+      border-radius: 20px;
+      border: 3px solid #ffccd5;
+      max-width: 280px;
+      width: 85%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+
+    .animate-pop {
+      animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .broken-heart-icon {
+      font-size: 3rem;
+      margin-bottom: 8px;
+      animation: wobbleHeart 1.5s infinite alternate ease-in-out;
+    }
+
+    @keyframes wobbleHeart {
+      0% { transform: scale(1) rotate(-5deg); }
+      100% { transform: scale(1.1) rotate(5deg); }
+    }
+
+    .game-over-card h3 {
+      margin: 0 0 8px 0;
+      color: #ff4d6d;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .game-over-card p {
+      margin: 0 0 12px 0;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      color: #555;
+    }
+
+    .retry-btn {
+      background: linear-gradient(45deg, #ff4d6d, #ff758f);
+      color: white;
+      border: none;
+      padding: 8px 24px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 77, 109, 0.3);
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .retry-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(255, 77, 109, 0.5);
+    }
   `]
 })
 export class HeartCatcherComponent implements OnInit, OnDestroy {
@@ -125,6 +217,7 @@ export class HeartCatcherComponent implements OnInit, OnDestroy {
   score = 0;
   timeLeft = 45;
   targetScore = 100;
+  isGameOver = false;
 
   // Game Settings (customizable via config)
   private heartValue = 10;
@@ -197,6 +290,7 @@ export class HeartCatcherComponent implements OnInit, OnDestroy {
     this.clearAll();
     this.score = 0;
     this.items = [];
+    this.isGameOver = false;
     this.basket.x = this.canvasRef.nativeElement.width / 2 - this.basket.width / 2;
 
     const config = this.configService.getConfig();
@@ -216,8 +310,7 @@ export class HeartCatcherComponent implements OnInit, OnDestroy {
           this.gameWon.emit();
         } else {
           this.audioService.playSFX('media/songs/error.mp3');
-          alert('Time is up! Try to catch more hearts ❤️');
-          this.resetGame();
+          this.isGameOver = true;
         }
       }
     }, 1000);
@@ -270,6 +363,7 @@ export class HeartCatcherComponent implements OnInit, OnDestroy {
   @HostListener('touchstart', ['$event'])
   @HostListener('touchmove', ['$event'])
   handlePointer(e: any): void {
+    if (this.isGameOver) return;
     const canvas = this.canvasRef.nativeElement;
     const rect = canvas.getBoundingClientRect();
     let clientX = 0;
@@ -379,6 +473,7 @@ export class HeartCatcherComponent implements OnInit, OnDestroy {
   }
 
   private animate = (): void => {
+    if (this.isGameOver) return;
     const canvas = this.canvasRef.nativeElement;
     this.ctx.clearRect(0, 0, canvas.width, canvas.height);
 
